@@ -1,5 +1,15 @@
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Inventory
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.juan00005.letsgoldd.ui.dashboard.DashboardViewModel
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,8 +68,6 @@ import com.juan00005.letsgoldd.ui.calculator.CalculatorScreen
 import com.juan00005.letsgoldd.ui.dashboard.DashboardUiState
 import java.text.NumberFormat
 import java.util.Locale
-import androidx.compose.material3.DropdownMenu
-import kotlin.math.exp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,6 +75,7 @@ fun DashboardScreen(
     userName: String,
     onNavigateToFavorites: () -> Unit,
     onNavigateToProfile: () -> Unit,
+    onNavigateToInventory: () -> Unit,
     onSignOut: () -> Unit,
     viewModel: DashboardViewModel = viewModel()
 ) {
@@ -118,6 +127,15 @@ fun DashboardScreen(
                             Icons.Rounded.Favorite,
                             contentDescription =
                                 stringResource(R.string.your_favorites)
+                        )
+                    }
+
+                    IconButton(
+                        onClick = onNavigateToInventory
+                    ) {
+                        Icon(
+                            Icons.Rounded.Inventory,
+                            contentDescription = "Koleksi Saya"
                         )
                     }
 
@@ -424,7 +442,11 @@ fun GoldListPane(
 }
 
 @Composable
-fun GoldItemCard(item: GoldItem, onClick: () -> Unit) {
+fun GoldItemCard(
+    item: GoldItem,
+    onClick: () -> Unit,
+    onDeleteClick: (() -> Unit)? = null
+) {
     val currencyFormat =
         NumberFormat.getCurrencyInstance(
             Locale("id", "ID")
@@ -438,71 +460,99 @@ fun GoldItemCard(item: GoldItem, onClick: () -> Unit) {
         ),
         colors = CardDefaults.cardColors(
             containerColor =
-                MaterialTheme.colorScheme.surface
+            MaterialTheme.colorScheme.surface
         )
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+            // Gold Image from Internet (Requirement 2.c)
+            AsyncImage(
+                model = "https://www.anekalogam.co.id/uploads/product/gallery/batang-emas-antam-2-gram.png",
+                contentDescription = null,
+                modifier = Modifier
+                    .size(60.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentScale = ContentScale.Fit
             )
-            Spacer(
-                modifier = Modifier.height(4.dp)
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement =
+
+            Spacer(modifier = Modifier.padding(horizontal = 8.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(
+                    modifier = Modifier.height(4.dp)
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement =
                     Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.buy_price),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = currencyFormat.format(item.buy),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(8.dp)
-                    )
-                    Text(
-                        text = "Sell Price",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = currencyFormat.format(item.sell),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                Column(
-                    horizontalAlignment = Alignment.End
                 ) {
-                    Text(
-                        text =
+                    Column {
+                        Text(
+                            text = stringResource(R.string.buy_price),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = currencyFormat.format(item.buy),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Spacer(
+                            modifier = Modifier.height(8.dp)
+                        )
+                        Text(
+                            text = "Sell Price",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = currencyFormat.format(item.sell),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+
+                    Column(
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        Text(
+                            text =
                             stringResource(R.string.weight),
-                        style =
+                            style =
                             MaterialTheme.typography.labelSmall,
-                        color =
+                            color =
                             MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text =
+                        )
+                        Text(
+                            text =
                             "${item.weight} ${item.unit}",
 
-                        style =
+                            style =
                             MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
+
+            if (onDeleteClick != null) {
+                IconButton(onClick = onDeleteClick) {
+                    Icon(
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = "Delete",
+                        tint = MaterialTheme.colorScheme.error
                     )
                 }
             }

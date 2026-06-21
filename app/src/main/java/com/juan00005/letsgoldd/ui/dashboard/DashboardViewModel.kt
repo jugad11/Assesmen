@@ -1,18 +1,23 @@
 package com.juan00005.letsgoldd.ui.dashboard
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.juan00005.letsgoldd.data.api.RetrofitClient
+import com.juan00005.letsgoldd.data.db.AppDatabase
 import com.juan00005.letsgoldd.data.model.GoldItem
 import com.juan00005.letsgoldd.data.repository.GoldRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class DashboardViewModel : ViewModel() {
-    private val repository = GoldRepository(RetrofitClient.goldApiService)
+class DashboardViewModel(application: Application) : AndroidViewModel(application) {
+    private val database = AppDatabase.getDatabase(application)
+    private val repository = GoldRepository(RetrofitClient.goldApiService, database.goldCacheDao())
+    
     private val _uiState = MutableStateFlow<DashboardUiState>(DashboardUiState.Loading)
     val uiState = _uiState.asStateFlow()
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing = _isRefreshing.asStateFlow()
 
