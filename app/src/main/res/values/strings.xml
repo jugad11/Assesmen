@@ -1,19 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FitTrack</string>
-
     <string name="intro_text">Masukkan data fisik Anda di bawah ini untuk menghitung estimasi kebutuhan hidrasi air harian serta nilai metabolisme basal (BMR) tubuh Anda.</string>
-
     <string name="label_berat">Berat Badan</string>
     <string name="label_usia">Usia</string>
     <string name="tahun">tahun</string>
     <string name="pria">Pria</string>
     <string name="wanita">Wanita</string>
-
     <string name="btn_hitung">Hitung Kebutuhan</string>
-
     <string name="input_invalid">Input tidak boleh kosong atau nol!</string>
-
     <string name="hasil_air">Kebutuhan Air: %.2f Liter / hari</string>
     <string name="hasil_bmr">Metabolisme Basal (BMR): %.0f kkal / hari</string>
 </resources>
