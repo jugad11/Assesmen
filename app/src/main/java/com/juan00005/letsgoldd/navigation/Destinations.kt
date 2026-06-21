@@ -16,4 +16,7 @@ sealed interface Destination : NavKey {
     
     @Serializable
     data object Profile : Destination
+
+    @Serializable
+    data object Inventory : Destination
 }

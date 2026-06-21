@@ -23,12 +23,42 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.juan00005.letsgoldd.R
 import com.juan00005.letsgoldd.data.model.GoldItem
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+
 @Composable
 fun FavoritesScreen(
     onItemClick: (GoldItem) -> Unit,
     viewModel: FavoritesViewModel = viewModel()
 ) {
     val favorites by viewModel.favorites.collectAsState()
+    var itemToDelete by remember { mutableStateOf<GoldItem?>(null) }
+
+    if (itemToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { itemToDelete = null },
+            title = { Text("Hapus Favorit") },
+            text = { Text("Apakah Anda yakin ingin menghapus ${itemToDelete?.title} dari favorit?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        itemToDelete?.let { viewModel.toggleFavorite(it, true) }
+                        itemToDelete = null
+                    }
+                ) {
+                    Text("Ya, Hapus", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { itemToDelete = null }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -69,7 +99,8 @@ fun FavoritesScreen(
                     )
                     GoldItemCard(
                         item = item,
-                        onClick = { onItemClick(item) }
+                        onClick = { onItemClick(item) },
+                        onDeleteClick = { itemToDelete = item }
                     )
                 }
             }
