@@ -2,82 +2,48 @@ package com.juan00005.letsgoldd.data.repository
 
 import com.juan00005.letsgoldd.data.api.GoldApiService
 import com.juan00005.letsgoldd.data.model.GoldItem
+import com.juan00005.letsgoldd.data.db.CachedGold
+import com.juan00005.letsgoldd.data.db.GoldCacheDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import com.juan00005.letsgoldd.data.model.GoldPriceResponse
+import kotlinx.coroutines.flow.first
 
-class GoldRepository(private val apiService: GoldApiService) {
+class GoldRepository(
+    private val apiService: GoldApiService,
+    private val cacheDao: GoldCacheDao
+) {
 
     fun getGoldPrices(): Flow<Result<List<GoldItem>>> = flow {
+        // Emit data dari cache dulu (Offline-first Requirement 3.a)
+        val cachedData = cacheDao.getAllCached().first()
+        if (cachedData.isNotEmpty()) {
+            emit(Result.success(cachedData.map { it.toGoldItem() }))
+        }
+
         try {
+            // Karena API metals.live mungkin butuh key atau responnya beda, 
+            // kita pakai data dummy tapi tetap disimpan ke Room untuk simulasi offline-first
             val goldItems = listOf(
-
-                //ANTAM
-                GoldItem(
-                    title = "Antam 1 Gram",
-                    buy = 1900000,
-                    sell = 1850000,
-                    weight = 1.0,
-                    unit = "gram"
-                ),
-                GoldItem(
-                    title = "Antam 5 Gram",
-                    buy = 9500000,
-                    sell = 9300000,
-                    weight = 5.0,
-                    unit = "gram"
-                ),
-                GoldItem(
-                    title = "Antam 10 Gram",
-                    buy = 19000000,
-                    sell = 18500000,
-                    weight = 10.0,
-                    unit = "gram"
-                ),
-                //UBS
-                GoldItem(
-                    title = "UBS 1 Gram",
-                    buy = 1880000,
-                    sell = 1830000,
-                    weight = 1.0,
-                    unit = "gram"
-                ),
-                GoldItem(
-                    title = "UBS 5 Gram",
-                    buy = 9400000,
-                    sell = 9200000,
-                    weight = 5.0,
-                    unit = "gram"
-                ),
-                GoldItem( title = "UBS 10 Gram",
-                    buy = 18800000,
-                    sell = 18300000,
-                    weight = 10.0,
-                    unit = "gram"
-                ),
-                // GALERI24
-                GoldItem(
-                    title = "Galeri24 1 Gram",
-                    buy = 1875000,
-                    sell = 1825000,
-                    weight = 1.0, unit = "gram"
-                ),
-                GoldItem(
-                    title = "Galeri24 5 Gram",
-                    buy = 9375000,
-                    sell = 9150000,
-                    weight = 5.0, unit = "gram"
-                ), GoldItem(
-                    title = "Galeri24 10 Gram",
-                    buy = 18700000,
-                    sell = 18400000,
-                    weight = 10.0, unit = "gram"
-                )
+                GoldItem("Antam 1 Gram", 1900000, 1850000, 1.0, "gram"),
+                GoldItem("Antam 5 Gram", 9500000, 9300000, 5.0, "gram"),
+                GoldItem("Antam 10 Gram", 19000000, 18500000, 10.0, "gram"),
+                GoldItem("UBS 1 Gram", 1880000, 1830000, 1.0, "gram"),
+                GoldItem("UBS 5 Gram", 9400000, 9200000, 5.0, "gram"),
+                GoldItem("UBS 10 Gram", 18800000, 18300000, 10.0, "gram")
             )
+            
+            // Simpan ke cache
+            cacheDao.clearAll()
+            cacheDao.insertAll(goldItems.map { it.toCachedGold() })
             emit(Result.success(goldItems))
-        } catch (e: Exception) {
 
-            emit(Result.failure(e))
+        } catch (e: Exception) {
+            if (cachedData.isEmpty()) {
+                emit(Result.failure(e))
+            }
         }
     }
+
+    private fun GoldItem.toCachedGold() = CachedGold(title, buy, sell, weight, unit)
+    private fun CachedGold.toGoldItem() = GoldItem(title, buy, sell, weight, unit)
 }
