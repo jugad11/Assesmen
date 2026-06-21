@@ -22,6 +22,7 @@ import com.juan00005.letsgoldd.ui.auth.AuthScreen
 import com.juan00005.letsgoldd.ui.auth.AuthState
 import com.juan00005.letsgoldd.ui.auth.AuthViewModel
 import com.juan00005.letsgoldd.ui.favorites.FavoritesScreen
+import com.juan00005.letsgoldd.ui.inventory.InventoryScreen
 import com.juan00005.letsgoldd.ui.profile.ProfileScreen
 import com.juan00005.letsgoldd.ui.theme.LetsgolddTheme
 
@@ -99,6 +100,9 @@ fun LetGoldApp() {
                     onNavigateToProfile = {
                         backStack.add(Destination.Profile)
                     },
+                    onNavigateToInventory = {
+                        backStack.add(Destination.Inventory)
+                    },
                     onSignOut = {
                         authViewModel.signOut(context)
                     }
@@ -117,6 +121,10 @@ fun LetGoldApp() {
 
             entry<Destination.Profile> {
                 ProfileScreen()
+            }
+
+            entry<Destination.Inventory> {
+                InventoryScreen()
             }
         }
 
