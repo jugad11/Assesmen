@@ -3,11 +3,12 @@ package com.juan00005.fittrack.model
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "mahasiswa")
-data class Mahasiswa(
+@Entity(tableName = "kesehatan")
+data class Kesehatan(
     @PrimaryKey(autoGenerate = true)
-    val id: Long = 0L,
+    val id: Long = 0,
     val nama: String,
-    val nim: String,
-    val kelas: String
+    val berat: Float,
+    val usia: Int,
+    val gender: String
 )

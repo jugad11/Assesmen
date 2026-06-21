@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.juan00005.fittrack.screen.MainScreen
 import com.juan00005.fittrack.screen.DetailScreen
+import com.juan00005.fittrack.screen.AboutScreen
 
 @Composable
 fun SetupNavGraph(navController: NavHostController = rememberNavController()) {
@@ -25,11 +26,14 @@ fun SetupNavGraph(navController: NavHostController = rememberNavController()) {
         composable(
             route = Screen.FormUbah.route,
             arguments = listOf(
-                navArgument(KEY_ID_MAHASISWA) { type = NavType.LongType }
+                navArgument(KEY_ID_DATA) { type = NavType.LongType }
             )
         ) { navBackStackEntry ->
-            val id = navBackStackEntry.arguments?.getLong(KEY_ID_MAHASISWA)
+            val id = navBackStackEntry.arguments?.getLong(KEY_ID_DATA)
             DetailScreen(navController, id)
+        }
+        composable(route = Screen.About.route) {
+            AboutScreen(navController)
         }
     }
 }

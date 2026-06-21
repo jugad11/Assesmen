@@ -14,12 +14,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.juan00005.fittrack.R
 import com.juan00005.fittrack.util.ViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,18 +33,21 @@ fun DetailScreen(navController: NavHostController, id: Long? = null) {
     val viewModel: DetailViewModel = viewModel(factory = factory)
 
     var nama by remember { mutableStateOf("") }
-    var nim by remember { mutableStateOf("") }
-    val daftarKelas = listOf("D3IF-46-01", "D3IF-46-02", "D3IF-46-03", "D3IF-46-04", "D3IF-46-05")
-    var kelasTerpilih by remember { mutableStateOf(daftarKelas[0]) }
+    var berat by remember { mutableStateOf("") }
+    var usia by remember { mutableStateOf("") }
+    val genderOptions = listOf(stringResource(R.string.pria), stringResource(R.string.wanita))
+    var genderTerpilih by remember { mutableStateOf(genderOptions[0]) }
+    
     var showDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(id) {
         if (id != null) {
-            val mhs = viewModel.getMahasiswa(id)
-            if (mhs != null) {
-                nama = mhs.nama
-                nim = mhs.nim
-                kelasTerpilih = mhs.kelas
+            val data = viewModel.getKesehatan(id)
+            if (data != null) {
+                nama = data.nama
+                berat = data.berat.toString()
+                usia = data.usia.toString()
+                genderTerpilih = data.gender
             }
         }
     }
@@ -49,7 +55,7 @@ fun DetailScreen(navController: NavHostController, id: Long? = null) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = if (id == null) "Tambah Mahasiswa" else "Ubah Mahasiswa") },
+                title = { Text(text = if (id == null) stringResource(R.string.app_name) else "Ubah Data") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
@@ -57,14 +63,18 @@ fun DetailScreen(navController: NavHostController, id: Long? = null) {
                 },
                 actions = {
                     IconButton(onClick = {
-                        if (nama.isBlank() || nim.isBlank()) {
-                            Toast.makeText(context, "Nama dan NIM tidak boleh kosong.", Toast.LENGTH_LONG).show()
+                        val b = berat.toFloatOrNull()
+                        val u = usia.toIntOrNull()
+                        
+                        if (nama.isBlank() || b == null || u == null || b <= 0 || u <= 0) {
+                            Toast.makeText(context, context.getString(R.string.input_invalid), Toast.LENGTH_LONG).show()
                             return@IconButton
                         }
+                        
                         if (id == null) {
-                            viewModel.insert(nama, nim, kelasTerpilih)
+                            viewModel.insert(nama, b, u, genderTerpilih)
                         } else {
-                            viewModel.update(id, nama, nim, kelasTerpilih)
+                            viewModel.update(id, nama, b, u, genderTerpilih)
                         }
                         navController.popBackStack()
                     }) {
@@ -78,7 +88,7 @@ fun DetailScreen(navController: NavHostController, id: Long? = null) {
                             }
                             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Hapus Mahasiswa") },
+                                    text = { Text("Hapus Data") },
                                     onClick = {
                                         expanded = false
                                         showDialog = true
@@ -114,40 +124,74 @@ fun DetailScreen(navController: NavHostController, id: Long? = null) {
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
-                value = nim,
-                onValueChange = { nim = it },
-                label = { Text("NIM") },
+                value = berat,
+                onValueChange = { berat = it },
+                label = { Text(stringResource(R.string.label_berat)) },
+                suffix = { Text("kg") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = usia,
+                onValueChange = { usia = it },
+                label = { Text(stringResource(R.string.label_usia)) },
+                suffix = { Text(stringResource(R.string.tahun)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text(text = "Kelas:", style = MaterialTheme.typography.titleMedium)
-            Column(Modifier.selectableGroup()) {
-                daftarKelas.forEach { kelas ->
+            Text(text = "Gender:", style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                genderOptions.forEach { gender ->
                     Row(
                         Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
                             .selectable(
-                                selected = (kelas == kelasTerpilih),
-                                onClick = { kelasTerpilih = kelas },
+                                selected = (gender == genderTerpilih),
+                                onClick = { genderTerpilih = gender },
                                 role = Role.RadioButton
                             )
-                            .padding(horizontal = 16.dp),
+                            .padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
-                            selected = (kelas == kelasTerpilih),
+                            selected = (gender == genderTerpilih),
                             onClick = null
                         )
                         Text(
-                            text = kelas,
+                            text = gender,
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 16.dp)
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
+                }
+            }
+            
+            // Real-time calculation feedback (lanjutan dari assessment 1)
+            val b = berat.toFloatOrNull() ?: 0f
+            if (b > 0) {
+                val air = b * 0.033f
+                val bmr = if (genderTerpilih == stringResource(R.string.pria)) b * 24.2f else b * 22.0f
+                
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.hasil_air, air),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = stringResource(R.string.hasil_bmr, bmr),
+                            style = MaterialTheme.typography.bodyLarge
                         )
                     }
                 }
@@ -157,7 +201,7 @@ fun DetailScreen(navController: NavHostController, id: Long? = null) {
         if (id != null && showDialog) {
             AlertDialog(
                 onDismissRequest = { showDialog = false },
-                text = { Text("Hapus mahasiswa ini?") },
+                text = { Text("Hapus data ini?") },
                 confirmButton = {
                     TextButton(onClick = {
                         showDialog = false
