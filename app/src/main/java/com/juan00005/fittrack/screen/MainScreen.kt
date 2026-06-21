@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.yourname.fittrack.R
+import com.juan00005.fittrack.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
