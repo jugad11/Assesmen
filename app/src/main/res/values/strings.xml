@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Let\'s Gold</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="welcome_user">Welcome, %1$s!</string>
+    <string name="dashboard_coming_soon">Dashboard is coming soon...</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="gold_valuation_tagline">Real-time gold valuation in IDR</string>
+    <string name="gold_calculator">Gold Calculator</string>
+    <string name="based_on">Based on %1$s</string>
+    <string name="weight_grams">Weight (grams)</string>
+    <string name="price_per_gram">Price per Gram:</string>
+    <string name="total_estimated_value">Total Estimated Value</string>
+    <string name="your_favorites">Your Favorites</string>
+    <string name="no_favorites">No favorites yet.</string>
+    <string name="your_profile">Your Profile</string>
+    <string name="display_name">Display Name</string>
+    <string name="email">Email</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="change_picture">Change Picture</string>
+    <string name="select_item_calculator">Select an item to open calculator</string>
+    <string name="toggle_view">Toggle View</string>
+    <string name="retry">Retry</string>
+    <string name="buy_price">Buy Price</string>
+    <string name="weight">Weight</string>
+</resources>

@@ -1,0 +1,29 @@
+  {
+  "project_info": {
+    "project_number": "981455431951",
+    "project_id": "letsgoldd",
+    "storage_bucket": "letsgoldd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:981455431951:android:5b5a51026ba6dcbfba367a",
+        "android_client_info": {
+          "package_name": "com.juan00005.letsgoldd"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAl4mCyOFO5XhkdA5v6vV0uOQBWIS5tIPo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
