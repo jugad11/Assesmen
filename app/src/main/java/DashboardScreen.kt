@@ -9,6 +9,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.ui.text.style.TextAlign
 import com.juan00005.letsgoldd.ui.dashboard.DashboardViewModel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -412,10 +413,11 @@ fun GoldListPane(
                                 Arrangement.spacedBy(16.dp)
                         ) {
 
-                            items(filteredGold) { item ->
+                        items(filteredGold) { item ->
 
                                 GoldItemCard(
                                     item = item,
+                                    isGridView = true,
                                     onClick = {
                                         onItemClick(item)
                                     }
@@ -430,6 +432,7 @@ fun GoldListPane(
                             items(filteredGold) { item ->
                                 GoldItemCard(
                                     item = item,
+                                    isGridView = false,
                                     onClick = { onItemClick(item) }
                                 )
                             }
@@ -444,6 +447,7 @@ fun GoldListPane(
 @Composable
 fun GoldItemCard(
     item: GoldItem,
+    isGridView: Boolean = false,
     onClick: () -> Unit,
     onDeleteClick: (() -> Unit)? = null
 ) {
@@ -463,97 +467,98 @@ fun GoldItemCard(
             MaterialTheme.colorScheme.surface
         )
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Gold Image from Internet (Requirement 2.c)
-            AsyncImage(
-                model = "https://www.anekalogam.co.id/uploads/product/gallery/batang-emas-antam-2-gram.png",
-                contentDescription = null,
+        if (isGridView) {
+            // Layout Khusus Grid (Vertical Stack) agar tidak sempit
+            Column(
                 modifier = Modifier
-                    .size(60.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentScale = ContentScale.Fit
-            )
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                AsyncImage(
+                    model = "https://www.anekalogam.co.id/uploads/product/gallery/batang-emas-antam-2-gram.png",
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentScale = ContentScale.Fit
+                )
 
-            Spacer(modifier = Modifier.padding(horizontal = 8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2
                 )
-                Spacer(
-                    modifier = Modifier.height(4.dp)
-                )
-                Row(
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                    Arrangement.SpaceBetween
+                    horizontalAlignment = Alignment.Start
                 ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.buy_price),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = currencyFormat.format(item.buy),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                    Text("Buy: ${currencyFormat.format(item.buy)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text("Sell: ${currencyFormat.format(item.sell)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Berat: ${item.weight} ${item.unit}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                }
 
-                        Spacer(
-                            modifier = Modifier.height(8.dp)
-                        )
-                        Text(
-                            text = "Sell Price",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = currencyFormat.format(item.sell),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.tertiary,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                    Column(
-                        horizontalAlignment = Alignment.End
-                    ) {
-                        Text(
-                            text =
-                            stringResource(R.string.weight),
-                            style =
-                            MaterialTheme.typography.labelSmall,
-                            color =
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text =
-                            "${item.weight} ${item.unit}",
-
-                            style =
-                            MaterialTheme.typography.bodyMedium
-                        )
+                if (onDeleteClick != null) {
+                    IconButton(onClick = onDeleteClick) {
+                        Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                     }
                 }
             }
+        } else {
+            // Layout List (Horizontal)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AsyncImage(
+                    model = "https://www.anekalogam.co.id/uploads/product/gallery/batang-emas-antam-2-gram.png",
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentScale = ContentScale.Fit
+                )
 
-            if (onDeleteClick != null) {
-                IconButton(onClick = onDeleteClick) {
-                    Icon(
-                        imageVector = Icons.Rounded.Delete,
-                        contentDescription = "Delete",
-                        tint = MaterialTheme.colorScheme.error
+                Spacer(modifier = Modifier.padding(horizontal = 8.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
                     )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text(text = "Buy: ${currencyFormat.format(item.buy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text(text = "Sell: ${currencyFormat.format(item.sell)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(text = "Berat", style = MaterialTheme.typography.labelSmall)
+                            Text(text = "${item.weight} ${item.unit}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
+                if (onDeleteClick != null) {
+                    IconButton(onClick = onDeleteClick) {
+                        Icon(imageVector = Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
         }

@@ -99,6 +99,7 @@ fun FavoritesScreen(
                     )
                     GoldItemCard(
                         item = item,
+                        isGridView = false, // Tetap gunakan layout list agar rapi di halaman favorit
                         onClick = { onItemClick(item) },
                         onDeleteClick = { itemToDelete = item }
                     )
