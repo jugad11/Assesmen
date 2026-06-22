@@ -10,6 +10,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
+import coil.request.ImageRequest
+import coil.compose.rememberAsyncImagePainter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.juan00005.letsgoldd.ui.dashboard.DashboardViewModel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -364,18 +368,15 @@ fun GoldListPane(
                             value = selectedSort,
                             onValueChange = {},
                             readOnly = true,
-
                             label = {
                                 Text("Urutkan")
                             },
-
                             trailingIcon = {
                                 ExposedDropdownMenuDefaults
                                     .TrailingIcon(sortExpanded)
                             },
                             modifier = Modifier.fillMaxWidth().menuAnchor()
                         )
-
                         DropdownMenu(
                             expanded = sortExpanded,
                             onDismissRequest = {
@@ -386,8 +387,7 @@ fun GoldListPane(
                                 DropdownMenuItem(
                                     text = {
                                         Text(option)
-                                    },
-                                    onClick = {
+                                    }, onClick = {
                                         selectedSort = option
                                         sortExpanded = false
                                     }
@@ -400,7 +400,6 @@ fun GoldListPane(
                     )
 
                     if (isGridView) {
-
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
 
@@ -415,10 +414,7 @@ fun GoldListPane(
 
                         items(filteredGold) { item ->
 
-                                GoldItemCard(
-                                    item = item,
-                                    isGridView = true,
-                                    onClick = {
+                                GoldItemCard(item = item, isGridView = true, onClick = {
                                         onItemClick(item)
                                     }
                                 )
@@ -455,6 +451,15 @@ fun GoldItemCard(
         NumberFormat.getCurrencyInstance(
             Locale("id", "ID")
         )
+
+    val imageUrl = when {
+        item.title.equals("Antam 1 Gram", ignoreCase = true) -> "https://i.pinimg.com/1200x/34/e8/ad/34e8ad0c6a3a2bcd822182d70b9a96d5.jpg"
+        item.title.contains("Antam 5 Gram", ignoreCase = true) -> "https://i.pinimg.com/1200x/34/e8/ad/34e8ad0c6a3a2bcd822182d70b9a96d5.jpg"
+        item.title.contains("Antam 10 Gram", ignoreCase = true) -> "https://i.pinimg.com/1200x/5a/33/d9/5a33d9eccff5fe00a2ebff41ca21725a.jpg"
+        item.title.contains("UBS", ignoreCase = true) -> "https://i.pinimg.com/1200x/d0/7a/31/d07a313af4e1cc3cc0324bbbf8e4f431.jpg"
+        else -> "https://www.freeiconspng.com/uploads/gold-bars-icon-8.png"
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -468,7 +473,6 @@ fun GoldItemCard(
         )
     ) {
         if (isGridView) {
-            // Layout Khusus Grid (Vertical Stack) agar tidak sempit
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -476,13 +480,15 @@ fun GoldItemCard(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AsyncImage(
-                    model = "https://www.anekalogam.co.id/uploads/product/gallery/batang-emas-antam-2-gram.png",
+                    model = imageUrl,
                     contentDescription = null,
                     modifier = Modifier
                         .size(80.dp)
                         .clip(MaterialTheme.shapes.small)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentScale = ContentScale.Fit
+                    contentScale = ContentScale.Fit,
+                    error = rememberVectorPainter(Icons.Rounded.Inventory),
+                    placeholder = rememberVectorPainter(Icons.Rounded.Refresh)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -522,13 +528,15 @@ fun GoldItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AsyncImage(
-                    model = "https://www.anekalogam.co.id/uploads/product/gallery/batang-emas-antam-2-gram.png",
+                    model = imageUrl,
                     contentDescription = null,
                     modifier = Modifier
                         .size(60.dp)
                         .clip(MaterialTheme.shapes.small)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentScale = ContentScale.Fit
+                    contentScale = ContentScale.Fit,
+                    error = rememberVectorPainter(Icons.Rounded.Inventory),
+                    placeholder = rememberVectorPainter(Icons.Rounded.Refresh)
                 )
 
                 Spacer(modifier = Modifier.padding(horizontal = 8.dp))
